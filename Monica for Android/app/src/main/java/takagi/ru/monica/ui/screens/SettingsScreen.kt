@@ -1428,7 +1428,7 @@ fun AppearanceSelectionSheet(
 
             // 界面风格：Material 3 / MIUIX（接入 Miuix 组件）
             Text(
-                text = context.getString(R.string.ui_style),
+                text = stringResource(R.string.ui_style),
                 style = MaterialTheme.typography.titleMedium
             )
             Card(
@@ -1456,9 +1456,9 @@ fun AppearanceSelectionSheet(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(context.getString(style.titleRes))
+                                Text(stringResource(style.titleRes))
                                 Text(
-                                    text = context.getString(style.descriptionRes),
+                                    text = stringResource(style.descriptionRes),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
