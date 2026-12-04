@@ -405,6 +405,7 @@ class PasskeyAuthActivity : FragmentActivity() {
             MonicaTheme(
                 darkTheme = darkTheme,
                 oledPureBlackEnabled = settings.oledPureBlackEnabled,
+                uiStyle = settings.uiStyle,
                 colorScheme = settings.colorScheme,
                 customPrimaryColor = settings.customPrimaryColor,
                 customSecondaryColor = settings.customSecondaryColor,

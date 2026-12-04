@@ -7,6 +7,28 @@ enum class ThemeMode {
     SYSTEM, LIGHT, DARK
 }
 
+/**
+ * 界面风格。只影响主题层的色板 / 字号 / 圆角，不改变组件结构与交互。
+ *
+ * [MATERIAL] 为默认的 Material 3 外观；[MIUIX] 按 Miuix（HyperOS）的设计令牌重铺主题。
+ */
+enum class UiStyle {
+    MATERIAL,
+    MIUIX;
+
+    val titleRes: Int
+        get() = when (this) {
+            MATERIAL -> takagi.ru.monica.R.string.ui_style_material
+            MIUIX -> takagi.ru.monica.R.string.ui_style_miuix
+        }
+
+    val descriptionRes: Int
+        get() = when (this) {
+            MATERIAL -> takagi.ru.monica.R.string.ui_style_material_description
+            MIUIX -> takagi.ru.monica.R.string.ui_style_miuix_description
+        }
+}
+
 enum class ColorScheme {
     DEFAULT, 
     OCEAN_BLUE,      // 海洋蓝
@@ -524,6 +546,7 @@ enum class PasswordSwipeSelectionMode {
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val oledPureBlackEnabled: Boolean = false,
+    val uiStyle: UiStyle = UiStyle.MATERIAL,
     val colorScheme: ColorScheme = ColorScheme.DEFAULT,
     val paletteAdjustments: Map<ColorScheme, PaletteTuning> = emptyMap(),
     val customPrimaryColor: Long = 0xFF6650a4, // 默认紫色

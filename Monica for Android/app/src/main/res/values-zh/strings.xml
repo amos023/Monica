@@ -788,6 +788,12 @@
     <string name="oled_pure_black">Amoled 模式</string>
     <string name="oled_pure_black_description">深色模式下保留纯黑背景，用深灰色区分卡片。</string>
     <string name="oled_pure_black_dark_mode_hint">仅在应用处于深色模式时生效。</string>
+    <string name="ui_style">界面风格</string>
+    <string name="ui_style_material">Material Design</string>
+    <string name="ui_style_material_description">Android 默认外观，卡片、按钮与输入框遵循 Material 3。</string>
+    <string name="ui_style_miuix">MIUIX</string>
+    <string name="ui_style_miuix_description">基于 Miuix 的 HyperOS 外观，输入框切换为 MIUIX 组件，字号与圆角更收敛。</string>
+    <string name="ui_style_sheet_description">选择整个应用使用的视觉风格，只影响外观，不改变功能。</string>
     <string name="appearance_sheet_description">选择应用外观，并设置是否启用 Amoled 模式。</string>
     <string name="appearance_with_oled_subtitle">%1$s · Amoled 模式</string>
 

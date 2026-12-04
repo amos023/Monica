@@ -103,6 +103,7 @@ internal object AutofillSaveOverlay {
                         ThemeMode.LIGHT -> false
                     }
                     MonicaTheme(darkTheme = dark, oledPureBlackEnabled = settings.oledPureBlackEnabled,
+                    uiStyle = settings.uiStyle,
                         colorScheme = settings.colorScheme, customPrimaryColor = settings.customPrimaryColor,
                         customSecondaryColor = settings.customSecondaryColor, customTertiaryColor = settings.customTertiaryColor,
                         customNeutralColor = settings.customNeutralColor, customNeutralVariantColor = settings.customNeutralVariantColor) {

@@ -435,6 +435,7 @@ private data class PageAdjustmentSettingsBackupEntry(
     val colorSettingsVersion: Int = 0,
     val paletteAdjustments: Map<String, String>? = null,
     val oledPureBlackEnabled: Boolean = false,
+    val uiStyle: String = "MATERIAL",
     val colorScheme: String = "DEFAULT",
     val customPrimaryColor: Long = 0xFF6650A4L,
     val customSecondaryColor: Long = 0xFF625B71L,
@@ -4636,6 +4637,8 @@ class WebDavHelper(
                         pageAdjustmentBackup.colorSettingsVersion,
                     oledPureBlackEnabled =
                         pageAdjustmentBackup.oledPureBlackEnabled,
+                    uiStyle =
+                        pageAdjustmentBackup.uiStyle,
                     colorScheme =
                         pageAdjustmentBackup.colorScheme,
                     customPrimaryColor =

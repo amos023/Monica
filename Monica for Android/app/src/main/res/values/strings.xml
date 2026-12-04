@@ -772,6 +772,12 @@
     <string name="oled_pure_black">Amoled mode</string>
     <string name="oled_pure_black_description">Keep the background pure black in dark mode, with dark gray cards.</string>
     <string name="oled_pure_black_dark_mode_hint">Pure black only takes effect while the app is in dark mode.</string>
+    <string name="ui_style">Interface style</string>
+    <string name="ui_style_material">Material Design</string>
+    <string name="ui_style_material_description">Android default look. Cards, buttons and fields follow Material 3.</string>
+    <string name="ui_style_miuix">MIUIX</string>
+    <string name="ui_style_miuix_description">HyperOS look built on Miuix. Input fields switch to MIUIX components, with tighter typography and corner radii.</string>
+    <string name="ui_style_sheet_description">Choose the visual language used across the app. This only changes styling, not features.</string>
     <string name="appearance_sheet_description">Choose the app appearance and whether to enable Amoled mode.</string>
     <string name="appearance_with_oled_subtitle">%1$s · Amoled mode</string>
 

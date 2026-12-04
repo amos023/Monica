@@ -894,6 +894,7 @@ fun MonicaApp(
             darkTheme = darkTheme,
             animateThemeChanges = appearanceReady && !settings.reduceAnimations,
             oledPureBlackEnabled = settings.oledPureBlackEnabled,
+            uiStyle = settings.uiStyle,
             colorScheme = effectiveColorSchemeForPlusAccess(settings),
             customPrimaryColor = settings.customPrimaryColor,
             customSecondaryColor = settings.customSecondaryColor,

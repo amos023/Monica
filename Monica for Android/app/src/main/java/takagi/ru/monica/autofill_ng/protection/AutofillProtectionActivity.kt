@@ -36,6 +36,7 @@ class AutofillProtectionActivity : ComponentActivity() {
                     ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 },
                 oledPureBlackEnabled = settings.oledPureBlackEnabled,
+                uiStyle = settings.uiStyle,
                 colorScheme = settings.colorScheme,
                 customPrimaryColor = settings.customPrimaryColor,
                 customSecondaryColor = settings.customSecondaryColor,

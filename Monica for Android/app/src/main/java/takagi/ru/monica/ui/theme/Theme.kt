@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import takagi.ru.monica.data.ColorScheme
+import takagi.ru.monica.data.UiStyle
 import takagi.ru.monica.data.PaletteTuning
 
 // ============================================
@@ -695,6 +697,7 @@ internal val LocalPureBlackAppearance = compositionLocalOf { false }
 fun MonicaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     oledPureBlackEnabled: Boolean = false,
+    uiStyle: UiStyle = UiStyle.MATERIAL,
     colorScheme: ColorScheme = ColorScheme.DEFAULT,
     customPrimaryColor: Long = 0xFF6650a4,
     customSecondaryColor: Long = 0xFF625b71,
@@ -717,6 +720,16 @@ fun MonicaTheme(
         tunePalette(base, tuning)
     }
     val finalColorScheme = animatedPalette(target, animateThemeChanges)
+    val isMiuix = uiStyle == UiStyle.MIUIX
+    val resolvedColorScheme = remember(finalColorScheme, darkTheme, oledPureBlackEnabled, isMiuix) {
+        if (isMiuix) {
+            miuixColorScheme(finalColorScheme, darkTheme, oledPureBlackEnabled)
+        } else {
+            finalColorScheme
+        }
+    }
+    val resolvedTypography = if (isMiuix) MiuixTypography else Typography
+    val resolvedShapes = if (isMiuix) MiuixShapes else Shapes()
     val lightBars = finalColorScheme.background.luminance() > 0.179f
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -735,16 +748,24 @@ fun MonicaTheme(
     }
 
     CompositionLocalProvider(
+        LocalMiuixStyle provides isMiuix,
         LocalPureBlackAppearance provides (darkTheme && oledPureBlackEnabled),
         takagi.ru.monica.ui.components.LocalEntryContentStyle provides (entrySettings?.passwordContentEditorEnabled == true),
         takagi.ru.monica.ui.components.LocalEntryFieldMotion provides
             (entrySettings?.passwordContentEditorEnabled == true && entrySettings?.reduceAnimations == false),
     ) {
+    MiuixStyleProvider(
+        enabled = isMiuix,
+        m3Scheme = resolvedColorScheme,
+        dark = darkTheme,
+    ) {
     MaterialTheme(
-        colorScheme = finalColorScheme,
-        typography = Typography,
+        colorScheme = resolvedColorScheme,
+        typography = resolvedTypography,
+        shapes = resolvedShapes,
         content = content
     )
+    }
     }
 }
 

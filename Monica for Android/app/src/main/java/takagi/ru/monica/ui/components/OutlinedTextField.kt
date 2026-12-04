@@ -85,6 +85,40 @@ fun OutlinedTextField(
         if (fieldValue != displayedValue) fieldValue = displayedValue
     }
 
+    if (takagi.ru.monica.ui.theme.LocalMiuixStyle.current) {
+        // Miuix（HyperOS）风格：单行输入用 MiuiX TextField，保留光标/选区状态。
+        // Miuix 的 TextField 不支持 label/supportingText/isError 插槽，
+        // 这些语义由上层的 M3 容器负责，此处只渲染输入本体。
+        top.yukonga.miuix.kmp.basic.TextField(
+            value = displayedValue,
+            onValueChange = { newValue ->
+                val previousText = fieldValue.text
+                fieldValue = newValue
+                if (newValue.text != previousText) {
+                    onValueChange(newValue.text)
+                }
+            },
+            modifier = modifier.then(rememberBringIntoViewOnFocusModifier()),
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = if (textStyle == TextStyle.Default) {
+                top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.main
+            } else {
+                textStyle
+            },
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            minLines = minLines,
+            visualTransformation = visualTransformation,
+            interactionSource = interactionSource,
+        )
+        return
+    }
+
     if (LocalFilledEntryForm.current) {
     androidx.compose.material3.TextField(
         value = displayedValue,

@@ -36,6 +36,7 @@ import takagi.ru.monica.data.PresetCustomField
 import takagi.ru.monica.data.NoteCodeBlockCollapseMode
 import takagi.ru.monica.data.ProgressBarStyle
 import takagi.ru.monica.data.ThemeMode
+import takagi.ru.monica.data.UiStyle
 import takagi.ru.monica.data.UnifiedProgressBarMode
 import takagi.ru.monica.data.AutofillSource
 import takagi.ru.monica.data.AuthenticatorLayoutMode
@@ -95,6 +96,7 @@ data class PageAdjustmentSettingsSnapshot(
     val colorSettingsVersion: Int = 0,
     val paletteAdjustments: Map<String, String>? = null,
     val oledPureBlackEnabled: Boolean = false,
+    val uiStyle: String = takagi.ru.monica.data.UiStyle.MATERIAL.name,
     val colorScheme: String = takagi.ru.monica.data.ColorScheme.DEFAULT.name,
     val customPrimaryColor: Long = 0xFF6650A4L,
     val customSecondaryColor: Long = 0xFF625B71L,
@@ -174,6 +176,7 @@ class SettingsManager(private val context: Context) {
     companion object {
         private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         private val OLED_PURE_BLACK_ENABLED_KEY = booleanPreferencesKey("oled_pure_black_enabled")
+        private val UI_STYLE_KEY = stringPreferencesKey("ui_style")
         private val adjustmentKeys = ColorScheme.entries.associateWith { stringPreferencesKey("palette_tuning_${it.name}") }
         private val COLOR_SCHEME_KEY = stringPreferencesKey("color_scheme")
         private val CUSTOM_PRIMARY_COLOR_KEY = longPreferencesKey("custom_primary_color")
@@ -534,6 +537,11 @@ class SettingsManager(private val context: Context) {
                 preferences[THEME_MODE_KEY] ?: ThemeMode.SYSTEM.name
             ),
             oledPureBlackEnabled = preferences[OLED_PURE_BLACK_ENABLED_KEY] ?: false,
+            uiStyle = runCatching {
+                UiStyle.valueOf(
+                    preferences[UI_STYLE_KEY] ?: UiStyle.MATERIAL.name
+                )
+            }.getOrDefault(UiStyle.MATERIAL),
             paletteAdjustments = adjustmentKeys.mapNotNull { (preset, key) ->
                 preferences[key]?.let { PaletteTuning.decode(it) }?.takeUnless { it == PaletteTuning.Default }?.let { preset to it }
             }.toMap(),
@@ -764,6 +772,12 @@ class SettingsManager(private val context: Context) {
     suspend fun updateOledPureBlackEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[OLED_PURE_BLACK_ENABLED_KEY] = enabled
+        }
+    }
+
+    suspend fun updateUiStyle(style: UiStyle) {
+        dataStore.edit { preferences ->
+            preferences[UI_STYLE_KEY] = style.name
         }
     }
 
@@ -1392,6 +1406,7 @@ class SettingsManager(private val context: Context) {
             categorySelectionUiMode = settings.categorySelectionUiMode.name,
             colorSettingsVersion = 1,
             oledPureBlackEnabled = settings.oledPureBlackEnabled,
+            uiStyle = settings.uiStyle.name,
             colorScheme = settings.colorScheme.name,
             paletteAdjustments = settings.paletteAdjustments.entries.associate { it.key.name to it.value.encode() },
             customPrimaryColor = settings.customPrimaryColor,
@@ -1571,6 +1586,9 @@ class SettingsManager(private val context: Context) {
             preferences[CATEGORY_SELECTION_UI_MODE_KEY] = parsedCategorySelectionUiMode.name
             if (shouldRestoreColorSettings) {
                 preferences[OLED_PURE_BLACK_ENABLED_KEY] = snapshot.oledPureBlackEnabled
+                preferences[UI_STYLE_KEY] = runCatching {
+                    UiStyle.valueOf(snapshot.uiStyle)
+                }.getOrDefault(UiStyle.MATERIAL).name
                 snapshot.paletteAdjustments?.let { adjustments ->
                     adjustmentKeys.forEach { (preset, key) ->
                         val tuning = PaletteTuning.decode(adjustments[preset.name])

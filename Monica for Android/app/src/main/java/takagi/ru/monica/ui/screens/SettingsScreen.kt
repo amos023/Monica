@@ -62,6 +62,7 @@ import takagi.ru.monica.data.InterfaceScale
 import takagi.ru.monica.data.Language
 import takagi.ru.monica.ui.components.TrashSettingsSheet
 import takagi.ru.monica.data.ThemeMode
+import takagi.ru.monica.data.UiStyle
 import takagi.ru.monica.ui.components.UnifiedMoveAction
 import takagi.ru.monica.ui.common.pull.rememberPullToActionState
 import takagi.ru.monica.ui.main.navigation.SteamDockIcon
@@ -837,11 +838,15 @@ fun SettingsScreen(
         AppearanceSelectionSheet(
             currentTheme = settings.themeMode,
             oledPureBlackEnabled = settings.oledPureBlackEnabled,
+            uiStyle = settings.uiStyle,
             onThemeSelected = { theme ->
                 viewModel.updateThemeMode(theme)
             },
             onOledPureBlackChanged = { enabled ->
                 viewModel.updateOledPureBlackEnabled(enabled)
+            },
+            onUiStyleSelected = { style ->
+                viewModel.updateUiStyle(style)
             },
             onDismiss = { showThemeDialog = false }
         )
@@ -1316,8 +1321,10 @@ private fun BottomNavContentTab.toLabelRes(): Int = when (this) {
 fun AppearanceSelectionSheet(
     currentTheme: ThemeMode,
     oledPureBlackEnabled: Boolean,
+    uiStyle: UiStyle,
     onThemeSelected: (ThemeMode) -> Unit,
     onOledPureBlackChanged: (Boolean) -> Unit,
+    onUiStyleSelected: (UiStyle) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -1416,6 +1423,48 @@ fun AppearanceSelectionSheet(
                         checked = oledPureBlackEnabled,
                         onCheckedChange = onOledPureBlackChanged
                     )
+                }
+            }
+
+            // 界面风格：Material 3 / MIUIX（接入 Miuix 组件）
+            Text(
+                text = context.getString(R.string.ui_style),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                ),
+                shape = RoundedCornerShape(24.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    UiStyle.values().forEach { style ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(18.dp))
+                                .clickable { onUiStyleSelected(style) }
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = style == uiStyle,
+                                onClick = { onUiStyleSelected(style) }
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(context.getString(style.titleRes))
+                                Text(
+                                    text = context.getString(style.descriptionRes),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
