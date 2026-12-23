@@ -1570,14 +1570,16 @@ fun PasswordListContent(
         groupedPasswordsForRender,
         effectiveVisibleAggregateItems,
         effectiveGroupMode,
-        manualAggregateStackBuildResult.groups
+        manualAggregateStackBuildResult.groups,
+        appSettings.passwordListSort
     ) {
         buildPasswordPageListItems(
             selectedContentTypes = aggregateUiState.displayedContentTypes,
             groupedPasswords = groupedPasswordsForRender,
             supplementaryItems = effectiveVisibleAggregateItems,
             groupMode = effectiveGroupMode,
-            manualStackGroups = manualAggregateStackBuildResult.groups
+            manualStackGroups = manualAggregateStackBuildResult.groups,
+            sort = appSettings.passwordListSort
         )
     }
     val passwordPageListItemKeys = remember(passwordPageListItems) {

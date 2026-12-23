@@ -87,6 +87,8 @@ import takagi.ru.monica.ui.password.AggregateMdbxSyncAction
 import takagi.ru.monica.ui.password.MdbxSyncTopActionsMenuItem
 import takagi.ru.monica.ui.password.showsNearbySyncMenu
 import takagi.ru.monica.ui.password.PasswordTopActionsDropdownMenu
+import takagi.ru.monica.ui.password.PasswordListSortMenuItem
+import takagi.ru.monica.ui.password.PasswordListSortSheet
 import takagi.ru.monica.ui.password.TopActionsMenuDivider
 import takagi.ru.monica.ui.password.passwordTopQuickActions
 import takagi.ru.monica.viewmodel.MdbxViewModel
@@ -175,6 +177,7 @@ internal fun PasswordListTopSection(
     var showCreateCategoryDialog by remember { mutableStateOf(false) }
     var showReunlockDialog by remember { mutableStateOf(false) }
     var showBitwardenUnlockDialog by remember { mutableStateOf(false) }
+    var showPasswordSortSheet by remember { mutableStateOf(false) }
     var showClearBitwardenCacheDialog by remember { mutableStateOf(false) }
     var clearCacheRiskSummary by remember { mutableStateOf<BitwardenRepository.VaultCacheRiskSummary?>(null) }
     var isBitwardenMaintenanceActionRunning by remember { mutableStateOf(false) }
@@ -569,6 +572,10 @@ internal fun PasswordListTopSection(
                             if (hasProviderMenuActions) {
                                 TopActionsMenuDivider()
                             }
+                            PasswordListSortMenuItem(appSettings.passwordListSort) {
+                                onTopActionsMenuExpandedChange(false)
+                                showPasswordSortSheet = true
+                            }
                             CommonPasswordTopActionsMenuItems(
                                 onDismissMenu = { onTopActionsMenuExpandedChange(false) },
                                 onShowDisplayOptions = { onShowDisplayOptionsSheetChange(true) },
@@ -885,6 +892,18 @@ internal fun PasswordListTopSection(
             is CategoryFilter.KeePassDatabaseUncategorized -> UnifiedCategoryFilterSelection.KeePassDatabaseUncategorizedFilter(filter.databaseId)
             is CategoryFilter.MdbxDatabase -> UnifiedCategoryFilterSelection.MdbxDatabaseFilter(filter.databaseId)
             is CategoryFilter.MdbxFolderFilter -> UnifiedCategoryFilterSelection.MdbxFolderFilter(filter.databaseId, filter.folderId)
+        }
+        if (showPasswordSortSheet) {
+            PasswordListSortSheet(
+                sort = appSettings.passwordListSort,
+                onSelect = { sort ->
+                    showPasswordSortSheet = false
+                    if (sort != appSettings.passwordListSort) {
+                        settingsViewModel.updatePasswordListSort(sort)
+                    }
+                },
+                onDismiss = { showPasswordSortSheet = false }
+            )
         }
         if (showDisplayOptionsSheet) {
             PasswordDisplayOptionsSheet(

@@ -9,4 +9,6 @@
     <string name="vault_sort_updated_desc">Updated: newest first</string>
     <string name="vault_sort_updated_asc">Updated: oldest first</string>
     <string name="vault_sort_unknown_date">Unknown date</string>
+    <string name="password_sort_default">Default order (grouping and manual)</string>
+    <string name="password_sort_scope">Applies to the password list and search results</string>
 </resources>

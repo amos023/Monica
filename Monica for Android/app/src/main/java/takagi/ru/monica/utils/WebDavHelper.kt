@@ -480,6 +480,7 @@ private data class PageAdjustmentSettingsBackupEntry(
     val authenticatorLayoutMode: String = takagi.ru.monica.data.AuthenticatorLayoutMode.STANDARD.name,
     val vaultV2LayoutMode: String = takagi.ru.monica.data.VaultV2LayoutMode.CLASSIC.name,
     val vaultListSort: String = takagi.ru.monica.data.VaultListSort.TITLE_ASC.name,
+    val passwordListSort: String = takagi.ru.monica.data.PasswordListSort.DEFAULT.name,
     val autoFocusSearchOnStartup: Boolean = false,
     val vaultOverviewEnabled: Boolean = true,
     val vaultOverviewConfig: String = "{}",
@@ -820,6 +821,7 @@ class WebDavHelper(
             authenticatorLayoutMode = authenticatorLayoutMode,
             vaultV2LayoutMode = vaultV2LayoutMode,
             vaultListSort = vaultListSort,
+            passwordListSort = passwordListSort,
             autoFocusSearchOnStartup = autoFocusSearchOnStartup,
             vaultOverviewEnabled = vaultOverviewEnabled,
             vaultOverviewConfig = vaultOverviewConfig,
@@ -4811,6 +4813,8 @@ class WebDavHelper(
                     authenticatorLayoutMode =
                         pageAdjustmentBackup.authenticatorLayoutMode,
                     vaultListSort = pageAdjustmentBackup.vaultListSort,
+                    passwordListSort =
+                        pageAdjustmentBackup.passwordListSort,
                     vaultV2LayoutMode =
                         pageAdjustmentBackup.vaultV2LayoutMode,
                     autoFocusSearchOnStartup = pageAdjustmentBackup.autoFocusSearchOnStartup,

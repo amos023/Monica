@@ -437,6 +437,10 @@ class SettingsViewModel(
         viewModelScope.launch { settingsManager.updateVaultListSort(sort) }
     }
 
+    fun updatePasswordListSort(sort: takagi.ru.monica.data.PasswordListSort) {
+        viewModelScope.launch { settingsManager.updatePasswordListSort(sort) }
+    }
+
     fun updateAutoFocusSearchOnStartup(enabled: Boolean) {
         viewModelScope.launch { settingsManager.updateAutoFocusSearchOnStartup(enabled) }
     }

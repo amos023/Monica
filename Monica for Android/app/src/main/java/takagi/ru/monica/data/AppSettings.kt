@@ -569,6 +569,7 @@ data class AppSettings(
     val stackCardMode: String = "AUTO", // 堆叠卡片模式
     val walletStackLoopEnabled: Boolean = false,
     val passwordGroupMode: String = "smart", // 密码分组模式
+    val passwordListSort: PasswordListSort = PasswordListSort.DEFAULT, // 密码页列表排序
     val passwordWebsiteStackMatchMode: String = "strict", // 网站自动堆叠匹配模式：strict/relaxed
     val totpTimeOffset: Int = 0, // TOTP时间偏移（秒），用于校正系统时间误差
     val trashEnabled: Boolean = true, // 回收站功能是否启用

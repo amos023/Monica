@@ -50,6 +50,7 @@ import takagi.ru.monica.data.UnifiedProgressBarMode
 import takagi.ru.monica.data.AutofillSource
 import takagi.ru.monica.data.AuthenticatorLayoutMode
 import takagi.ru.monica.data.VaultListSort
+import takagi.ru.monica.data.PasswordListSort
 import takagi.ru.monica.data.VaultV2LayoutMode
 import takagi.ru.monica.data.VaultOverviewConfig
 import takagi.ru.monica.data.QuickSetupPreset
@@ -140,6 +141,7 @@ data class PageAdjustmentSettingsSnapshot(
     val authenticatorLayoutMode: String = AuthenticatorLayoutMode.STANDARD.name,
     val vaultV2LayoutMode: String = VaultV2LayoutMode.CLASSIC.name,
     val vaultListSort: String = VaultListSort.TITLE_ASC.name,
+    val passwordListSort: String = PasswordListSort.DEFAULT.name,
     val autoFocusSearchOnStartup: Boolean = false,
     val vaultOverviewEnabled: Boolean = true,
     val vaultOverviewConfig: String = "{}",
@@ -258,6 +260,7 @@ class SettingsManager(private val context: Context) {
         private val AUTHENTICATOR_CARD_HIDE_CODE_BY_DEFAULT_KEY = booleanPreferencesKey("authenticator_card_hide_code_by_default") // 验证器卡片默认隐藏验证码
         private val AUTHENTICATOR_LAYOUT_MODE_KEY = stringPreferencesKey("authenticator_layout_mode")
         private val VAULT_LIST_SORT_KEY = stringPreferencesKey("vault_list_sort")
+        private val PASSWORD_LIST_SORT_KEY = stringPreferencesKey("password_list_sort")
         private val VAULT_V2_LAYOUT_MODE_KEY = stringPreferencesKey("vault_v2_layout_mode")
         private val AUTO_FOCUS_SEARCH_ON_STARTUP_KEY = booleanPreferencesKey("auto_focus_search_on_startup")
         private val VAULT_OVERVIEW_ENABLED_KEY = booleanPreferencesKey("vault_overview_enabled")
@@ -732,6 +735,7 @@ class SettingsManager(private val context: Context) {
                 preferences[VAULT_V2_LAYOUT_MODE_KEY]
             ),
             vaultListSort = VaultListSort.fromStoredValue(preferences[VAULT_LIST_SORT_KEY]),
+            passwordListSort = PasswordListSort.fromStoredValue(preferences[PASSWORD_LIST_SORT_KEY]),
             autoFocusSearchOnStartup = preferences[AUTO_FOCUS_SEARCH_ON_STARTUP_KEY] ?: false,
             vaultOverviewEnabled = preferences[VAULT_OVERVIEW_ENABLED_KEY] ?: true,
             vaultOverviewConfig = VaultOverviewConfig.decode(preferences[VAULT_OVERVIEW_CONFIG_KEY]),
@@ -1311,6 +1315,10 @@ class SettingsManager(private val context: Context) {
         dataStore.edit { it[VAULT_LIST_SORT_KEY] = sort.name }
     }
 
+    suspend fun updatePasswordListSort(sort: PasswordListSort) {
+        dataStore.edit { it[PASSWORD_LIST_SORT_KEY] = sort.name }
+    }
+
     suspend fun updateAutoFocusSearchOnStartup(enabled: Boolean) {
         dataStore.edit { it[AUTO_FOCUS_SEARCH_ON_STARTUP_KEY] = enabled }
     }
@@ -1527,6 +1535,7 @@ class SettingsManager(private val context: Context) {
             authenticatorLayoutMode = settings.authenticatorLayoutMode.name,
             vaultV2LayoutMode = settings.vaultV2LayoutMode.name,
             vaultListSort = settings.vaultListSort.name,
+            passwordListSort = settings.passwordListSort.name,
             autoFocusSearchOnStartup = settings.autoFocusSearchOnStartup,
             vaultOverviewEnabled = settings.vaultOverviewEnabled,
             vaultOverviewConfig = settings.vaultOverviewConfig.encode(),
@@ -1725,6 +1734,8 @@ class SettingsManager(private val context: Context) {
             preferences[AUTHENTICATOR_LAYOUT_MODE_KEY] =
                 AuthenticatorLayoutMode.fromStoredValue(snapshot.authenticatorLayoutMode).name
             preferences[VAULT_LIST_SORT_KEY] = VaultListSort.fromStoredValue(snapshot.vaultListSort).name
+            preferences[PASSWORD_LIST_SORT_KEY] =
+                PasswordListSort.fromStoredValue(snapshot.passwordListSort).name
             preferences[VAULT_V2_LAYOUT_MODE_KEY] =
                 VaultV2LayoutMode.fromStoredValue(snapshot.vaultV2LayoutMode).name
             preferences[AUTO_FOCUS_SEARCH_ON_STARTUP_KEY] = snapshot.autoFocusSearchOnStartup

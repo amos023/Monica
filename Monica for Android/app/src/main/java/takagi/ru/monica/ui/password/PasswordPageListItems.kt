@@ -3,6 +3,9 @@ package takagi.ru.monica.ui.password
 import androidx.compose.ui.graphics.Color
 import takagi.ru.monica.data.PasswordEntry
 import takagi.ru.monica.data.PasswordPageContentType
+import takagi.ru.monica.data.PasswordListSort
+import java.text.Collator
+import java.util.Locale
 import takagi.ru.monica.data.model.CardBrand
 import takagi.ru.monica.security.maskPasswordNotePreview
 
@@ -62,7 +65,8 @@ internal fun buildPasswordPageListItems(
     groupedPasswords: Map<String, List<PasswordEntry>>,
     supplementaryItems: List<PasswordAggregateListItemUi>,
     groupMode: String,
-    manualStackGroups: List<PasswordManualStackGroupListItemUi> = emptyList()
+    manualStackGroups: List<PasswordManualStackGroupListItemUi> = emptyList(),
+    sort: PasswordListSort = PasswordListSort.DEFAULT
 ): List<PasswordPageListItemUi> {
     if (selectedContentTypes.isEmpty()) return emptyList()
 
@@ -81,7 +85,7 @@ internal fun buildPasswordPageListItems(
         .filter { it.cards.isNotEmpty() }
         .sortedByDescending { group -> group.cards.maxOf { it.sortTime } }
 
-    return buildList<PasswordPageListItemUi> {
+    val ordered = buildList<PasswordPageListItemUi> {
         addAll(passwordItems)
         addAll(mixedStackGroups)
         addAll(aggregateCards)
@@ -93,6 +97,56 @@ internal fun buildPasswordPageListItems(
             is PasswordSupplementaryListItemUi -> true
         }
     }
+    return sortPasswordPageListItems(ordered, sort)
+}
+
+/** 按用户选择的排序方式重排密码页列表；DEFAULT 保持原顺序。 */
+internal fun sortPasswordPageListItems(
+    items: List<PasswordPageListItemUi>,
+    sort: PasswordListSort,
+    locale: Locale = Locale.getDefault()
+): List<PasswordPageListItemUi> {
+    if (sort == PasswordListSort.DEFAULT) return items
+    val collator = Collator.getInstance(locale).apply { strength = Collator.SECONDARY }
+    val titleComparator = Comparator<PasswordPageListItemUi> { a, b ->
+        val result = collator.compare(a.sortTitle(), b.sortTitle())
+        (if (sort == PasswordListSort.TITLE_DESC) -result else result).takeIf { it != 0 }
+            ?: a.key.compareTo(b.key)
+    }
+    if (sort.isAlphabetical) return items.sortedWith(titleComparator)
+    return items.sortedWith(Comparator { a, b ->
+        val ta = a.sortTimestamp(sort)
+        val tb = b.sortTimestamp(sort)
+        if (ta == null && tb == null) return@Comparator titleComparator.compare(a, b)
+        if (ta == null) return@Comparator 1
+        if (tb == null) return@Comparator -1
+        val result = ta.compareTo(tb)
+        (if (sort.descending) -result else result).takeIf { it != 0 } ?: titleComparator.compare(a, b)
+    })
+}
+
+private fun PasswordPageListItemUi.sortTitle(): String = when (this) {
+    is PasswordGroupListItemUi -> displayTitle ?: passwords.firstOrNull()?.title.orEmpty()
+    is PasswordManualStackGroupListItemUi -> cards.firstOrNull()?.entry?.title.orEmpty()
+    is PasswordSupplementaryListItemUi -> item.entry.title
+}
+
+private fun PasswordPageListItemUi.sortTimestamp(sort: PasswordListSort): Long? {
+    val entries = when (this) {
+        is PasswordGroupListItemUi -> passwords
+        is PasswordManualStackGroupListItemUi -> cards.map { it.entry }
+        is PasswordSupplementaryListItemUi -> listOf(item.entry)
+    }
+    if (entries.isEmpty()) return null
+    val timestamp = when (sort) {
+        PasswordListSort.CREATED_ASC -> entries.minOf { it.createdAt.time }
+        PasswordListSort.CREATED_DESC -> entries.maxOf { it.createdAt.time }
+        PasswordListSort.UPDATED_ASC -> entries.minOf { it.updatedAt.time }
+        PasswordListSort.UPDATED_DESC -> entries.maxOf { it.updatedAt.time }
+        PasswordListSort.RECENT_DESC -> entries.maxOf { maxOf(it.updatedAt.time, it.createdAt.time) }
+        else -> null
+    }
+    return timestamp?.takeIf { it > 0L }
 }
 
 private fun buildPasswordGroupListItems(
